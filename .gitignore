@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.log
+temp_kaggle.html
+embed_kaggle.html
