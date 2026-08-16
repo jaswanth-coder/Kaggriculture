@@ -1,53 +1,60 @@
-# MACvengers - Kaggriculture Memory & Reference
+# MACvengers Team - Memory Log
 
-This file contains key records, identifiers, and lessons learned for our team.
+## Team Info
+- Team: MACvengers
+- Best submission: **Combined V16: Dynamic route selector + multi-step look-ahead preemption**
+- Best score: **2962.3** | Rank: **Top 11**
+- Kaggle: Only 2 slots run simultaneously
 
----
+## Active Submissions (Kaggle)
+| Slot | Submission | Score |
+|------|-----------|-------|
+| 1 (Anchor) | Combined V16 | **2962.3** (11th place) |
+| 2 (Trial) | Combined V16 Agent V1.32.6 | 2907.9 |
 
-## 🏆 Team Profile
-* **Team Name**: `MACvengers`
-* **Peak Leaderboard Score**: **2962.3 (11th Place)**
-* **Best Strategy**: `Combined V16: Dynamic route selector + multi-step look-ahead preemption`
-  * Backup of V16 code: [`submission.py`](file:///home/jaswanth/Kaggriculture/submission.py) and [`scratch/main_v16.py`](file:///home/jaswanth/Kaggriculture/scratch/main_v16.py)
+## Key Files
+- `/home/jaswanth/Kaggriculture/main.py` — current submission entry point
+- `/home/jaswanth/Kaggriculture/combined_agent.py` — working agent (V19 baseline)
+- `/home/jaswanth/Kaggriculture/decoded_agent.py` — source to compile from
+- `/home/jaswanth/Kaggriculture/scratch/main_v20.py` — V20 candidate
+- `/home/jaswanth/Kaggriculture/scratch/build_v20_agent.py` — V20 build script
+- `/home/jaswanth/Kaggriculture/scratch/build_v19_agent.py` — V19 rebuild script
 
----
+## V20 Agent Status
+**Strategy**: Always-on preemption (sell premium crops 1-2 steps early to front-run clone copycats)
 
-## 🛠️ Critical Kaggle CLI Commands
-Use these commands to query our active submissions, retrieve game histories, and download match logs directly from the terminal:
+### What works:
+- V19 baseline earns ~53k-55k on seed 0
+- Preemption logic: frontrun STRAWBERRY/MELON/MILK/WOOL sells 1-2 steps ahead
+- `_CLONE_CONFIDENCE` hardcoded to 2 (always active)
+- No farmer detours (proven to reduce profits)
 
-* **List Match Episodes** played by our submission:
-  ```bash
-  kaggle competitions episodes <SUBMISSION_ID>
-  ```
-  *(Example: `kaggle competitions episodes 55501650`)*
+### What failed:
+- Farmer detour to plant extra wheat/carrot: tiles are Struct objects locally, signature comparison unreliable
+- Seed count poisoning: `private` data not visible to opponent agent
+- Extra hired hands: wage drain caused bankruptcy on Day 3/4
 
-* **Download Replay JSON** for a match (saves as `episode-<EPISODE_ID>-replay.json`):
-  ```bash
-  kaggle competitions replay <EPISODE_ID>
-  ```
-  *(Example: `kaggle competitions replay 92979756`)*
+### Current test results (V20 vs V19, Seed 0):
+- Always-on preemption build: PENDING (running now)
 
-* **Download Agent Logs** for a match:
-  ```bash
-  kaggle competitions logs <EPISODE_ID> <AGENT_INDEX>
-  ```
+## Key Technical Facts
+- Workers teleport to [4,4] at step 24, 48, 72... (hour 0 of each day)
+- Empty tiles at step 24: [(2,4), (4,2)] only
+- V19 wheat tiles: (0,0),(0,3),(1,1),(1,4),(2,2),(3,1),(4,1) — all 7 occupied
+- Local env tiles are Struct objects (not dicts) — `isinstance(tile, dict)` fails
+- Step 1 market: only 1 order (SELL WHEAT 3) — extra BUY_SEED fits
 
----
+## Build Commands
+```bash
+cd /home/jaswanth/Kaggriculture
+python3 scratch/build_v20_agent.py   # builds combined_agent.py
+cp combined_agent.py scratch/main_v20.py
+python3 scratch/build_v19_agent.py   # rebuilds V19 baseline
+```
 
-## 🐛 Critical Bug Fix: Local Player 1 Step-Tracking
-* **The Bug**: The local `kaggle-environments` runner does NOT pass the `'step'` key in Player 1's observations, while it does for Player 0. This caused standard agents to repeat Turn 0 actions infinitely when playing from seat 1.
-* **The Fix**: The robust `_step(obs)` helper function checks for the `'step'` key and falls back to `day * 24 + hour` if it's missing, ensuring correct execution in both seats locally and on the server:
-  ```python
-  def _step(obs):
-      explicit = _get(obs, "step")
-      if explicit is not None:
-          return int(explicit or 0)
-      return int(_get(obs, "day", 0) or 0) * 24 + int(_get(obs, "hour", 0) or 0)
-  ```
-
----
-
-## 🎯 V19 Core Upgrades (Ready for Slot 2)
-1. **Dynamic Selector Fix**: Corrected the dominated check to be order-independent (`"YARN_STORE" in shops and "ICE_CREAM_SHOP" in shops`) so the route selector never fails when duplicates unlock.
-2. **Clone Confidence Profiling**: Merged C95's signature distance checks and clone confidence counter (0 to 8) to gate preemption, preventing false-positive price crashes against non-clones.
-3. **2-Step Lookahead**: Retained the aggressive V16 2-step lookahead and multi-shift repay queue to win mirror matches against copycat clones.
+## Submit to Kaggle (when ready)
+```bash
+cp scratch/main_v20.py main.py
+tar -czf submission.tar.gz main.py
+# Upload submission.tar.gz to Kaggle
+```
