@@ -2,8 +2,8 @@
 
 This repository contains our top-tier agent for the **Kaggriculture** simulation tournament.
 
-🏆 **Leaderboard Rating**: 2962.9 (32nd Place)
-🛡️ **Win Rate**: 95.0% in local tournament evaluation against the V14 Baseline agent on the upgraded environment.
+🏆 **Leaderboard Rating**: 2962.3 (11th Place)
+🛡️ **Win Rate**: 95.0% in local tournament evaluation against the V14 Baseline agent on the upgraded environment. This Combined V16 strategy is our best-performing agent to date.
 
 ---
 
