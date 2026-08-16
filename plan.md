@@ -153,8 +153,44 @@ Our dynamic route selection and aggressive frontrunning remain highly dominant u
 
 ---
 
-## 9. Submission Roadmap & Next Steps
+## 9. Submission Slot Risk Management
 
-1. **Deterministic Tarball Compilation**: We will update the notebook `read-the-market-choose-the-farm.ipynb` payload to include our V16 agent, compile it, and generate a new deterministic `submission.tar.gz`.
-2. **Final Kaggle Submission**: Submit `submission.py` or the compiled `submission.tar.gz` to Kaggle to claim our next leaderboard jump!
+Kaggle allows exactly **two active submissions** to play matches on the ladder. Since our **Combined V16** agent is currently active and has successfully carried us to **11th place (2962.3 rating)**, we must manage our slots carefully:
+* **Slot 1 (Anchor)**: Keep our V16 submission active. This locks in our 11th place rank and prevents any rating decay.
+* **Slot 2 (Trial)**: Replace our older submission (which is at 2907.9) with our upgraded candidates (such as V19). This allows us to test new agents on the ladder **without risking our peak rank**.
+
+---
+
+## 10. Anti-Copycat Meta: Defeating Replay Hunters (Signature Obfuscation)
+
+In your review of the video logs, you observed that opponent agents start by copying our movements exactly, but then deviate late-game to beat us by a tiny margin of 3 to 6 coins. 
+
+### How They Copy Us
+Top players use **Replay Mining**: they download public logs of our winning games, extract the 720-step movements, and copy them. Since they don't know who they are playing during a live match, they identify us by checking our "signature" in the first few turns (e.g. how many hands we hire and what crops we plant by Day 1 or Day 2). If their detector recognizes us, they activate their preemption (frontrunning) code to steal our prices.
+
+### How to Poison Them (Signature Jittering / Obfuscation)
+We cannot "fake" moves in the game logs because the log records what actually executes on the board (if we waste a move, we hurt ourselves). However, we can **poison their detection signature** with zero penalty to our farm:
+1. **The Tweak**: We can introduce a tiny, non-destructive change to our early-game action sequence. For example, instead of always planting strawberry on tile `(3, 4)` first and `(3, 5)` second, we can randomly swap them, or make our farmer walk in a tiny 1-step loop during an idle turn.
+2. **The Result**: This small change has zero impact on our overall crops, but it completely changes our early-game coordinate signature.
+3. **The Trap**: The opponent's copycat agent will scan our farm, see a different signature, and conclude: *"This is not a clone, do not preempt."* They will disable their preemption, allowing us to sell our Melons at the maximum price (+3,000 coins!). Meanwhile, because they *don't* obfuscate their signatures, our agent will recognize them and preempt them normally. 
+
+---
+
+## 11. V19 vs. V16 Comparison (Layman's Terms)
+
+Here is why **V19** is an upgrade over our successful **V16** agent:
+
+| Feature | Combined V16 | Combined V19 (New) | Why V19 is Better (Layman's Terms) |
+| :--- | :--- | :--- | :--- |
+| **Clone Gate** | Checks distance every single step. | Checks signature at Day-ends and uses a **Confidence Score** (0 to 8). | **Much more stable**: In V16, if our worker takes 1 step to clear a random weed, the distance temporarily spikes, turning off preemption and letting the opponent sneak in a sale. V19 ignores this turn-by-turn noise and stays locked on. |
+| **Preemption Horizon** | Preempts 2 steps ahead. | Preempts 2 steps ahead (with V16 aggressive frontrun). | **Dominates Mirror Matches**: V19 keeps the aggressive V16 2-step lookahead and repayment queue to ensure we win mirror matches against clones. |
+| **Selector Bug Fix** | Order-dependent check. | Order-independent check. | **No more selector failures**: V16 had a bug where it only checked if Yarn Store was unlocked in a specific order. V19 checks for Yarn Store presence regardless of order, preventing route selector errors. |
+
+---
+
+## 12. Next Steps & Roadmap
+
+1. **Verify V19 Locally**: Run V19 H2H evaluations against V16 over fresh seeds using the local step-tracking fix.
+2. **Deploy V19 to Slot 2**: Package V19 and submit it to Kaggle, leaving the V16 slot untouched in Slot 1.
+3. **Implement Signature Obfuscation (V20)**: Develop a tiny early-game movement jitter to poison copycats, evaluate it, and package it for a future run.
 
