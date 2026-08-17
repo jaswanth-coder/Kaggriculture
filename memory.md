@@ -2,7 +2,7 @@
 
 ## Team Info
 - Team: MACvengers
-- Best submission: **Combined V16: Dynamic route selector + multi-step look-ahead preemption**
+- Best submission: **Combined V16: Dynamic route selector + multi-step look-ahead preemption** (E279-V17-demand-dominance-MoE base)
 - Best score: **2962.3** | Rank: **Top 11**
 - Kaggle: Only 2 slots run simultaneously
 
@@ -10,51 +10,39 @@
 | Slot | Submission | Score |
 |------|-----------|-------|
 | 1 (Anchor) | Combined V16 | **2962.3** (11th place) |
-| 2 (Trial) | Combined V16 Agent V1.32.6 | 2907.9 |
+| 2 (Trial) | Combined V17 | *Evaluating* |
 
 ## Key Files
-- `/home/jaswanth/Kaggriculture/main.py` — current submission entry point
-- `/home/jaswanth/Kaggriculture/combined_agent.py` — working agent (V19 baseline)
-- `/home/jaswanth/Kaggriculture/decoded_agent.py` — source to compile from
-- `/home/jaswanth/Kaggriculture/scratch/main_v20.py` — V20 candidate
-- `/home/jaswanth/Kaggriculture/scratch/build_v20_agent.py` — V20 build script
-- `/home/jaswanth/Kaggriculture/scratch/build_v19_agent.py` — V19 rebuild script
+- `/home/jaswanth/Kaggriculture/main.py` — current submission entry point (V17)
+- `/home/jaswanth/Kaggriculture/combined_agent.py` — compiled V17 agent
+- `/home/jaswanth/Kaggriculture/scratch/v16_base.py` — extracted V16 best model source code
+- `/home/jaswanth/Kaggriculture/scratch/main_v17.py` — V17 candidate copy
+- `/home/jaswanth/Kaggriculture/scratch/build_v17_agent.py` — V17 build script
 
-## V20 Agent Status
-**Strategy**: Always-on preemption (sell premium crops 1-2 steps early to front-run clone copycats)
+## V17 Agent Status
+**Strategy**: Upgraded Clone Preemption & Frontrunning
+- Extends lookahead to **3 steps** (up from 2 in V16).
+- Increases preemption fraction to **2.5** (up from 2.0 in V16) to frontrun clone copycats more aggressively.
+- Fixes the `_e279_selected_expert` dominated check logic.
+- Disables clone distance gating (`_PREEMPT_MAX_CLONE_DISTANCE` set to 9999) to keep preemption active at all distances.
+- Restores all core structural components and animal/feed guards from the peak V16 model.
 
-### What works:
-- V19 baseline earns ~53k-55k on seed 0
-- Preemption logic: frontrun STRAWBERRY/MELON/MILK/WOOL sells 1-2 steps ahead
-- `_CLONE_CONFIDENCE` hardcoded to 2 (always active)
-- No farmer detours (proven to reduce profits)
-
-### What failed:
-- Farmer detour to plant extra wheat/carrot: tiles are Struct objects locally, signature comparison unreliable
-- Seed count poisoning: `private` data not visible to opponent agent
-- Extra hired hands: wage drain caused bankruptcy on Day 3/4
-
-### Current test results (V20 vs V19, Seed 0):
-- Always-on preemption build: PENDING (running now)
+### Tournament Results (V17 vs V16, 10-seed symmetric H2H):
+- V17 wins: **10/10 seeds**
+- V17 losses: **0/10 seeds**
+- Net margin: **+27,837 overall** (unanimous victory)
 
 ## Key Technical Facts
 - Workers teleport to [4,4] at step 24, 48, 72... (hour 0 of each day)
-- Empty tiles at step 24: [(2,4), (4,2)] only
-- V19 wheat tiles: (0,0),(0,3),(1,1),(1,4),(2,2),(3,1),(4,1) — all 7 occupied
-- Local env tiles are Struct objects (not dicts) — `isinstance(tile, dict)` fails
-- Step 1 market: only 1 order (SELL WHEAT 3) — extra BUY_SEED fits
+- Local env tiles are Struct objects (not dicts) — code must use safe getters or convert to dicts if needed.
+- `_rank_sell_slots` is crucial for sorting and maximizing high-value sales.
 
 ## Build Commands
 ```bash
 cd /home/jaswanth/Kaggriculture
-python3 scratch/build_v20_agent.py   # builds combined_agent.py
-cp combined_agent.py scratch/main_v20.py
-python3 scratch/build_v19_agent.py   # rebuilds V19 baseline
-```
-
-## Submit to Kaggle (when ready)
-```bash
-cp scratch/main_v20.py main.py
+# Compile V17 from v16_base.py
+python3 scratch/build_v17_agent.py
+# Copy to main.py and compress
+cp combined_agent.py main.py
 tar -czf submission.tar.gz main.py
-# Upload submission.tar.gz to Kaggle
 ```
