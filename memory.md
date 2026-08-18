@@ -10,7 +10,7 @@
 | Slot | Submission | Score |
 |------|-----------|-------|
 | 1 (Anchor) | Combined V16 | **2962.3** (11th place) |
-| 2 (Trial) | Combined V17 | *Evaluating* |
+| 2 (Trial) | Combined V17 (v17new) | *Evaluating* |
 
 ## Key Files
 - `/home/jaswanth/Kaggriculture/main.py` — current submission entry point (V17)
@@ -32,10 +32,20 @@
 - V17 losses: **0/10 seeds**
 - Net margin: **+27,837 overall** (unanimous victory)
 
-## Key Technical Facts
-- Workers teleport to [4,4] at step 24, 48, 72... (hour 0 of each day)
-- Local env tiles are Struct objects (not dicts) — code must use safe getters or convert to dicts if needed.
-- `_rank_sell_slots` is crucial for sorting and maximizing high-value sales.
+---
+
+## 🔍 Leaderboard Replay Insights (August 2026)
+
+### 🏆 Top 1 Player: カワシギ (Kawashigi)
+- **Route**: Runs the exact same Sheep-dominant high-capacity route as our baseline.
+- **Preemption**: Uses aggressive preemption on all farm products (Wheat, Fertilizer, Melon, Milk, Strawberry, Wool) with lookahead up to 38 steps.
+- **Local Tournament Validation**: We replicated this all-product look-ahead preemption locally. While it dominates pure clones, it is **highly counterproductive** against non-clones (losing by -800k over 10 seeds). Preempting high-frequency low-value items (Wheat/Fertilizer) permanently crashes the market, destroying our own baseline crop margins. Premium-only preemption (Strawberry, Melon, Milk, Wool) remains the optimal general-purpose configuration.
+
+### 🥈 Top 2 Player: Thomas Tschinkel
+- **Dynamic Routing**: Dynamically selects between a **Sheep-dominant High Route** (if Yarn Store is present) and a **Cow-dominant High Route** (if Yarn Store is absent, but premium shops are present).
+- **Extracted Cow-High Route**: We extracted his Cow-dominant High Route (10 Cows, 4 Sheep, NE/SW Quadrants) and tested it. Statically playing this route resulted in catastrophic failures and bankruptcies on 9/10 seeds. This is because high-labor routes require his proprietary dynamic labor/cash-scaling guards to avoid wage starvation under random weather. Sticking to our 2-Expert MoE (Sheep-High or Low-Balanced) is the most robust and stable approach.
+
+---
 
 ## Build Commands
 ```bash
@@ -44,5 +54,5 @@ cd /home/jaswanth/Kaggriculture
 python3 scratch/build_v17_agent.py
 # Copy to main.py and compress
 cp combined_agent.py main.py
-tar -czf submission.tar.gz main.py
+tar -czf v17new_submission.tar.gz main.py
 ```
