@@ -27,7 +27,7 @@
 - Disables clone distance gating (`_PREEMPT_MAX_CLONE_DISTANCE` set to 9999) to keep preemption active at all distances.
 - Restores all core structural components and animal/feed guards from the peak V16 model.
 
-### Tournament Results (V17 vs V16, 10-seed symmetric H2H):
+### Tournament Results (V17 vs V16, 10-seed symmetric H2H under 1.32.7):
 - V17 wins: **10/10 seeds**
 - V17 losses: **0/10 seeds**
 - Net margin: **+27,837 overall** (unanimous victory)
@@ -36,14 +36,17 @@
 
 ## 🔍 Leaderboard Replay Insights (August 2026)
 
-### 🏆 Top 1 Player: カワシギ (Kawashigi)
-- **Route**: Runs the exact same Sheep-dominant high-capacity route as our baseline.
-- **Preemption**: Uses aggressive preemption on all farm products (Wheat, Fertilizer, Melon, Milk, Strawberry, Wool) with lookahead up to 38 steps.
-- **Local Tournament Validation**: We replicated this all-product look-ahead preemption locally. While it dominates pure clones, it is **highly counterproductive** against non-clones (losing by -800k over 10 seeds). Preempting high-frequency low-value items (Wheat/Fertilizer) permanently crashes the market, destroying our own baseline crop margins. Premium-only preemption (Strawberry, Melon, Milk, Wool) remains the optimal general-purpose configuration.
+### 🏆 Top 1 Player: tetsuya (Dynamic Code-Driven Agent)
+- **Route**: Starts with a highly aggressive animal progression (COW x2, SHEEP x3 at step 1; COW x2 at step 97) to get milk and wool earlier.
+- **Dynamic Adaptations**: Tetsuya's agent is fully code-driven. When `BAKERY` is present, it dynamically builds a coop and buys geese to produce eggs. When `PET_CAFE` is present, it dynamically plants carrots.
+- **Dynamic Arbitrage**: Tetsuya's agent dynamically buys items from the market when they are crashed to $1 (usually due to mirror clones) and resells them to town shops for peak prices, generating massive revenue.
 
-### 🥈 Top 2 Player: Thomas Tschinkel
-- **Dynamic Routing**: Dynamically selects between a **Sheep-dominant High Route** (if Yarn Store is present) and a **Cow-dominant High Route** (if Yarn Store is absent, but premium shops are present).
-- **Extracted Cow-High Route**: We extracted his Cow-dominant High Route (10 Cows, 4 Sheep, NE/SW Quadrants) and tested it. Statically playing this route resulted in catastrophic failures and bankruptcies on 9/10 seeds. This is because high-labor routes require his proprietary dynamic labor/cash-scaling guards to avoid wage starvation under random weather. Sticking to our 2-Expert MoE (Sheep-High or Low-Balanced) is the most robust and stable approach.
+### ⚠️ The Static vs Dynamic Conflict (Why Crop Switching Failed)
+We attempted to implement a `_dynamic_crop_guard` on top of our static routes to capture carrot/tomato price spikes. This resulted in a massive score drop (`-263k` overall) due to **worker inventory blocking**:
+* In our static routes, workers are heavily multi-tasking. A worker scheduled to plant crops is also scheduled to feed cows (requiring wheat) or shear sheep (requiring empty hands).
+* Dynamically forcing a worker to pick up a Tomato/Carrot seed blocks their inventory. When they encounter their next scheduled animal feed or care task, the action fails. 
+* This causes animals to starve, wool shears to fail, and collapses our core livestock economy.
+* **Conclusion**: Dynamic crop/coop switching is incompatible with static action tables. Sticking to our clean V17 (reverting `_dynamic_crop_guard`) is the most optimal and stable choice for our static architecture.
 
 ---
 
